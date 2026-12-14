@@ -35,6 +35,30 @@
     from { margin-left: 0; margin-top: 0; }
     to { margin-left: 14px; margin-top: 8px; }
   }
+  .star.tap { pointer-events: auto; cursor: pointer; }
+  .star.gold { background: #ffd968; box-shadow: 0 0 10px 3px rgba(255,217,104,0.85); }
+  .burst {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff7d6;
+    pointer-events: none;
+    animation: burst 0.55s ease-out forwards;
+    z-index: 3;
+  }
+  @keyframes burst {
+    0% { opacity: 1; transform: scale(0.6); }
+    100% { opacity: 0; transform: scale(3.2); }
+  }
+  .game {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(201, 168, 106, 0.4);
+    font-size: 14px;
+    color: #e9e4d4;
+    line-height: 1.9;
+  }
+  .game .count { color: #ffd968; font-size: 18px; font-weight: bold; }
+  .game .msg { min-height: 1.9em; color: #C9A86A; font-size: 13px; }
   .shooting {
     position: absolute;
     width: 130px;
@@ -117,6 +141,11 @@
       <div><span class="label">定休日</span>　火曜・木曜・金曜（祝日は営業）</div>
       <div><span class="label">住所</span>　茨城県土浦市小山崎538-1</div>
     </div>
+    <div class="game">
+      <div>夜空の星をタップしてみてね</div>
+      <div>集めた星 <span class="count" id="starCount">0</span> こ</div>
+      <div class="msg" id="starMsg"></div>
+    </div>
   </div>
 <script>
   (function () {
@@ -135,6 +164,53 @@
       s.style.animationDuration = (Math.random() * 2.5 + 1.8).toFixed(2) + 's, ' + (Math.random() * 6 + 5).toFixed(2) + 's';
       document.body.appendChild(s);
     }
+    var count = 0;
+    var countEl = document.getElementById('starCount');
+    var msgEl = document.getElementById('starMsg');
+    var messages = {
+      10: '10こ集まった！サクラージュが喜んでるよ',
+      25: '25こ！星空がにぎやかになってきたね',
+      50: '50こ集まった！すごい、今夜は星まつりだね',
+      100: '100こ！伝説の星集め名人だね'
+    };
+    function burst(x, y, gold) {
+      var b = document.createElement('span');
+      b.className = 'burst';
+      var s = gold ? 16 : 10;
+      b.style.width = s + 'px';
+      b.style.height = s + 'px';
+      b.style.left = x + 'px';
+      b.style.top = y + 'px';
+      if (gold) b.style.background = '#ffd968';
+      document.body.appendChild(b);
+      setTimeout(function () { b.remove(); }, 600);
+    }
+    function makeTapStar() {
+      var s = document.createElement('span');
+      var gold = Math.random() < 0.08;
+      s.className = 'star tap' + (gold ? ' gold' : '');
+      var size = gold ? 9 : (Math.random() * 4 + 5);
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.left = (Math.random() * 96 + 2) + '%';
+      s.style.top = (Math.random() * 92 + 2) + '%';
+      s.style.animationDuration = (Math.random() * 2 + 1.5).toFixed(2) + 's, ' + (Math.random() * 6 + 5).toFixed(2) + 's';
+      s.style.zIndex = 1;
+      s.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault();
+        var r = s.getBoundingClientRect();
+        burst(r.left + r.width / 2 - 5, r.top + r.height / 2 - 5, gold);
+        count += gold ? 5 : 1;
+        countEl.textContent = count;
+        if (gold) msgEl.textContent = '金の星！5こ分ゲット';
+        else if (messages[count]) msgEl.textContent = messages[count];
+        else if (!gold) msgEl.textContent = '';
+        s.remove();
+        setTimeout(makeTapStar, 350);
+      });
+      document.body.appendChild(s);
+    }
+    for (var k = 0; k < 14; k++) makeTapStar();
     for (var j = 0; j < 3; j++) {
       var sh = document.createElement('span');
       sh.className = 'shooting';
