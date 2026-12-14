@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>メンテナンス中です | むらさき園</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    background: linear-gradient(180deg, #060b1d 0%, #0b1a33 45%, #123524 100%);
+    color: #F7F2E8;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    overflow: hidden;
+    position: relative;
+  }
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle ease-in-out infinite, drift ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.25); }
+  }
+  @keyframes drift {
+    from { margin-left: 0; margin-top: 0; }
+    to { margin-left: 14px; margin-top: 8px; }
+  }
+  .shooting {
+    position: absolute;
+    width: 130px;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(255,255,255,0), #fff, rgba(255,244,200,0.9));
+    border-radius: 2px;
+    transform: rotate(-32deg);
+    opacity: 0;
+    animation: shoot linear infinite;
+    pointer-events: none;
+  }
+  @keyframes shoot {
+    0% { opacity: 0; transform: rotate(-32deg) translateX(0); }
+    3% { opacity: 1; }
+    12% { opacity: 0; transform: rotate(-32deg) translateX(-46vw); }
+    100% { opacity: 0; transform: rotate(-32deg) translateX(-46vw); }
+  }
+  .card {
+    position: relative;
+    z-index: 2;
+    max-width: 560px;
+    width: 100%;
+    background: rgba(10, 26, 43, 0.55);
+    border: 1px solid rgba(201, 168, 106, 0.75);
+    border-radius: 14px;
+    padding: 42px 28px;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .shop-name {
+    font-size: 30px;
+    letter-spacing: 0.25em;
+    margin-bottom: 8px;
+    color: #F7F2E8;
+    text-shadow: 0 0 14px rgba(255, 240, 200, 0.45);
+  }
+  .shop-sub {
+    font-size: 13px;
+    color: #C9A86A;
+    letter-spacing: 0.12em;
+    margin-bottom: 30px;
+  }
+  h1 {
+    font-size: 20px;
+    margin-bottom: 18px;
+    color: #F7F2E8;
+  }
+  p {
+    font-size: 15px;
+    line-height: 1.9;
+    margin-bottom: 14px;
+    color: #e9e4d4;
+  }
+  .info {
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(201, 168, 106, 0.4);
+    font-size: 14px;
+    line-height: 2.1;
+    color: #e9e4d4;
+  }
+  .info .label { color: #C9A86A; font-weight: bold; }
+  @media (prefers-reduced-motion: reduce) {
+    .star, .shooting { animation: none; opacity: 0.7; }
+    .shooting { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="shop-name">むらさき園</div>
+    <div class="shop-sub">原種と交配の、多肉植物専門店</div>
+    <h1>ただいまメンテナンス中です</h1>
+    <p>サーバーのメンテナンスのため、ホームページを一時的にご覧いただけなくなっています。</p>
+    <p>お店は通常通り営業しています。<br>ご不便をおかけして申し訳ありません。復旧までしばらくお待ちください。</p>
+    <div class="info">
+      <div><span class="label">営業時間</span>　9:30〜16:00</div>
+      <div><span class="label">定休日</span>　火曜・木曜・金曜（祝日は営業）</div>
+      <div><span class="label">住所</span>　茨城県土浦市小山崎538-1</div>
+    </div>
+  </div>
+<script>
+  (function () {
+    var n = 140;
+    for (var i = 0; i < n; i++) {
+      var s = document.createElement('span');
+      s.className = 'star';
+      var size = (Math.random() * 2 + 1).toFixed(1);
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.top = (Math.random() * 100) + '%';
+      s.style.animationDuration = (Math.random() * 2.5 + 1.8).toFixed(2) + 's';
+      s.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
+      if (Math.random() < 0.18) s.style.boxShadow = '0 0 8px 2px rgba(255,244,200,0.8)';
+      s.style.animationDuration = (Math.random() * 2.5 + 1.8).toFixed(2) + 's, ' + (Math.random() * 6 + 5).toFixed(2) + 's';
+      document.body.appendChild(s);
+    }
+    for (var j = 0; j < 3; j++) {
+      var sh = document.createElement('span');
+      sh.className = 'shooting';
+      sh.style.left = (55 + Math.random() * 40) + '%';
+      sh.style.top = (Math.random() * 30) + '%';
+      sh.style.animationDuration = (Math.random() * 6 + 8).toFixed(2) + 's';
+      sh.style.animationDelay = (Math.random() * 6).toFixed(2) + 's';
+      document.body.appendChild(sh);
+    }
+  })();
+</script>
+</body>
+</html>
