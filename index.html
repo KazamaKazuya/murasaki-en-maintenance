@@ -35,19 +35,29 @@
     from { margin-left: 0; margin-top: 0; }
     to { margin-left: 14px; margin-top: 8px; }
   }
-  .star.tap { pointer-events: auto; cursor: pointer; }
+  .star.tap { pointer-events: auto; cursor: pointer; box-shadow: 0 0 7px 2px rgba(255,255,255,0.75); }
   .star.gold { background: #ffd968; box-shadow: 0 0 10px 3px rgba(255,217,104,0.85); }
   .burst {
     position: absolute;
     border-radius: 50%;
-    background: #fff7d6;
+    background: radial-gradient(circle, #ffffff 0%, #fff3b0 45%, rgba(255,243,176,0) 75%);
     pointer-events: none;
-    animation: burst 0.55s ease-out forwards;
+    animation: burst 0.6s ease-out forwards;
     z-index: 3;
   }
   @keyframes burst {
-    0% { opacity: 1; transform: scale(0.6); }
-    100% { opacity: 0; transform: scale(3.2); }
+    0% { opacity: 1; transform: scale(0.5); }
+    100% { opacity: 0; transform: scale(4.2); }
+  }
+  .spark {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fff7d6;
+    pointer-events: none;
+    z-index: 3;
+    transition: transform 0.55s ease-out, opacity 0.55s ease-out;
   }
   .game {
     margin-top: 22px;
@@ -176,14 +186,31 @@
     function burst(x, y, gold) {
       var b = document.createElement('span');
       b.className = 'burst';
-      var s = gold ? 16 : 10;
+      var s = gold ? 26 : 18;
       b.style.width = s + 'px';
       b.style.height = s + 'px';
-      b.style.left = x + 'px';
-      b.style.top = y + 'px';
-      if (gold) b.style.background = '#ffd968';
+      b.style.left = (x - s / 2) + 'px';
+      b.style.top = (y - s / 2) + 'px';
+      if (gold) b.style.background = 'radial-gradient(circle, #ffffff 0%, #ffd968 45%, rgba(255,217,104,0) 75%)';
       document.body.appendChild(b);
-      setTimeout(function () { b.remove(); }, 600);
+      setTimeout(function () { b.remove(); }, 650);
+      for (var i = 0; i < 6; i++) {
+        var p = document.createElement('span');
+        p.className = 'spark';
+        p.style.left = x + 'px';
+        p.style.top = y + 'px';
+        if (gold) p.style.background = '#ffd968';
+        document.body.appendChild(p);
+        var ang = (Math.PI * 2 / 6) * i + Math.random() * 0.5;
+        var dist = gold ? 46 : 34;
+        requestAnimationFrame(function (pp, a, d) {
+          return function () {
+            pp.style.transform = 'translate(' + (Math.cos(a) * d) + 'px,' + (Math.sin(a) * d) + 'px)';
+            pp.style.opacity = '0';
+          };
+        }(p, ang, dist));
+        setTimeout(function (pp) { pp.remove(); }, 600, p);
+      }
     }
     function makeTapStar() {
       var s = document.createElement('span');
@@ -199,7 +226,7 @@
       s.addEventListener('pointerdown', function (ev) {
         ev.preventDefault();
         var r = s.getBoundingClientRect();
-        burst(r.left + r.width / 2 - 5, r.top + r.height / 2 - 5, gold);
+        burst(r.left + r.width / 2, r.top + r.height / 2, gold);
         count += gold ? 5 : 1;
         countEl.textContent = count;
         if (gold) msgEl.textContent = '金の星！5こ分ゲット';
