@@ -35,8 +35,22 @@
     from { margin-left: 0; margin-top: 0; }
     to { margin-left: 14px; margin-top: 8px; }
   }
-  .star.tap { pointer-events: auto; cursor: pointer; box-shadow: 0 0 7px 2px rgba(255,255,255,0.75); }
+  .star.tap {
+    pointer-events: auto;
+    cursor: pointer;
+    width: 48px;
+    height: 48px;
+    margin-left: -24px;
+    margin-top: -24px;
+    background: radial-gradient(circle, #ffffff 0 3px, rgba(255,255,255,0.9) 6px, rgba(255,255,255,0.28) 12px, rgba(255,255,255,0) 20px);
+    box-shadow: none;
+    animation: twinkle ease-in-out infinite;
+  }
   .star.gold { background: #ffd968; box-shadow: 0 0 10px 3px rgba(255,217,104,0.85); }
+  .star.tap.gold {
+    background: radial-gradient(circle, #fff8dc 0 3px, rgba(255,217,104,0.95) 7px, rgba(255,217,104,0.3) 13px, rgba(255,217,104,0) 21px);
+    box-shadow: none;
+  }
   .burst {
     position: absolute;
     border-radius: 50%;
@@ -60,12 +74,12 @@
     transition: transform 0.55s ease-out, opacity 0.55s ease-out;
   }
   .game {
-    margin-top: 22px;
-    padding-top: 18px;
+    margin-top: 14px;
+    padding-top: 12px;
     border-top: 1px solid rgba(201, 168, 106, 0.4);
-    font-size: 14px;
+    font-size: 13px;
     color: #e9e4d4;
-    line-height: 1.9;
+    line-height: 1.8;
   }
   .game .count { color: #ffd968; font-size: 18px; font-weight: bold; }
   .game .msg { min-height: 1.9em; color: #C9A86A; font-size: 13px; }
@@ -89,48 +103,57 @@
   .card {
     position: relative;
     z-index: 2;
-    max-width: 560px;
+    max-width: 480px;
     width: 100%;
     background: rgba(10, 26, 43, 0.55);
     border: 1px solid rgba(201, 168, 106, 0.75);
     border-radius: 14px;
-    padding: 42px 28px;
+    padding: 26px 22px;
     text-align: center;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
   }
   .shop-name {
-    font-size: 30px;
+    font-size: 25px;
     letter-spacing: 0.25em;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     color: #F7F2E8;
     text-shadow: 0 0 14px rgba(255, 240, 200, 0.45);
   }
   .shop-sub {
-    font-size: 13px;
+    font-size: 12px;
     color: #C9A86A;
     letter-spacing: 0.12em;
-    margin-bottom: 30px;
+    margin-bottom: 18px;
   }
   h1 {
-    font-size: 20px;
-    margin-bottom: 18px;
+    font-size: 18px;
+    margin-bottom: 12px;
     color: #F7F2E8;
   }
   p {
-    font-size: 15px;
-    line-height: 1.9;
-    margin-bottom: 14px;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 10px;
     color: #e9e4d4;
   }
   .info {
-    margin-top: 26px;
-    padding-top: 20px;
+    margin-top: 16px;
+    padding-top: 13px;
     border-top: 1px solid rgba(201, 168, 106, 0.4);
-    font-size: 14px;
-    line-height: 2.1;
+    font-size: 13px;
+    line-height: 1.9;
     color: #e9e4d4;
+  }
+  @media (max-width: 480px) {
+    body { padding: 14px 10px; }
+    .card { padding: 20px 14px; border-radius: 12px; }
+    .shop-name { font-size: 22px; }
+    .shop-sub { margin-bottom: 14px; }
+    h1 { font-size: 16px; margin-bottom: 10px; }
+    p { font-size: 13px; }
+    .info { font-size: 12px; line-height: 1.85; }
   }
   .info .label { color: #C9A86A; font-weight: bold; }
   @media (prefers-reduced-motion: reduce) {
@@ -204,7 +227,7 @@
     function burst(x, y, gold) {
       var b = document.createElement('span');
       b.className = 'burst';
-      var s = gold ? 26 : 18;
+      var s = gold ? 56 : 38;
       b.style.width = s + 'px';
       b.style.height = s + 'px';
       b.style.left = (x - s / 2) + 'px';
@@ -220,7 +243,7 @@
         if (gold) p.style.background = '#ffd968';
         document.body.appendChild(p);
         var ang = (Math.PI * 2 / 6) * i + Math.random() * 0.5;
-        var dist = gold ? 46 : 34;
+        var dist = gold ? 64 : 48;
         requestAnimationFrame(function (pp, a, d) {
           return function () {
             pp.style.transform = 'translate(' + (Math.cos(a) * d) + 'px,' + (Math.sin(a) * d) + 'px)';
@@ -234,13 +257,10 @@
       var s = document.createElement('span');
       var gold = Math.random() < 0.08;
       s.className = 'star tap' + (gold ? ' gold' : '');
-      var size = gold ? 9 : (Math.random() * 4 + 5);
-      s.style.width = size + 'px';
-      s.style.height = size + 'px';
       var tpos = pickPos();
-      s.style.left = Math.min(98, Math.max(2, tpos[0])) + '%';
-      s.style.top = Math.min(96, Math.max(2, tpos[1])) + '%';
-      s.style.animationDuration = (Math.random() * 2 + 1.5).toFixed(2) + 's, ' + (Math.random() * 6 + 5).toFixed(2) + 's';
+      s.style.left = Math.min(94, Math.max(6, tpos[0])) + '%';
+      s.style.top = Math.min(92, Math.max(6, tpos[1])) + '%';
+      s.style.animationDuration = (Math.random() * 2 + 1.5).toFixed(2) + 's';
       s.style.zIndex = 1;
       s.addEventListener('pointerdown', function (ev) {
         ev.preventDefault();
