@@ -159,6 +159,23 @@
   </div>
 <script>
   (function () {
+    var cardEl = document.querySelector('.card');
+    function outsideCard(xPct, yPct) {
+      var r = cardEl.getBoundingClientRect();
+      var cl = r.left / window.innerWidth * 100 - 2;
+      var cr = r.right / window.innerWidth * 100 + 2;
+      var ct = r.top / window.innerHeight * 100 - 2;
+      var cb = r.bottom / window.innerHeight * 100 + 2;
+      return !(xPct > cl && xPct < cr && yPct > ct && yPct < cb);
+    }
+    function pickPos() {
+      for (var i = 0; i < 30; i++) {
+        var x = Math.random() * 100;
+        var y = Math.random() * 100;
+        if (outsideCard(x, y)) return [x, y];
+      }
+      return [Math.random() * 100, Math.random() * 6];
+    }
     var n = 140;
     for (var i = 0; i < n; i++) {
       var s = document.createElement('span');
@@ -166,8 +183,9 @@
       var size = (Math.random() * 2 + 1).toFixed(1);
       s.style.width = size + 'px';
       s.style.height = size + 'px';
-      s.style.left = (Math.random() * 100) + '%';
-      s.style.top = (Math.random() * 100) + '%';
+      var pos = pickPos();
+      s.style.left = pos[0] + '%';
+      s.style.top = pos[1] + '%';
       s.style.animationDuration = (Math.random() * 2.5 + 1.8).toFixed(2) + 's';
       s.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
       if (Math.random() < 0.18) s.style.boxShadow = '0 0 8px 2px rgba(255,244,200,0.8)';
@@ -186,14 +204,31 @@
     function burst(x, y, gold) {
       var b = document.createElement('span');
       b.className = 'burst';
-      var s = gold ? 16 : 10;
+      var s = gold ? 26 : 18;
       b.style.width = s + 'px';
       b.style.height = s + 'px';
-      b.style.left = x + 'px';
-      b.style.top = y + 'px';
-      if (gold) b.style.background = '#ffd968';
+      b.style.left = (x - s / 2) + 'px';
+      b.style.top = (y - s / 2) + 'px';
+      if (gold) b.style.background = 'radial-gradient(circle, #ffffff 0%, #ffd968 45%, rgba(255,217,104,0) 75%)';
       document.body.appendChild(b);
-      setTimeout(function () { b.remove(); }, 600);
+      setTimeout(function () { b.remove(); }, 650);
+      for (var i = 0; i < 6; i++) {
+        var p = document.createElement('span');
+        p.className = 'spark';
+        p.style.left = x + 'px';
+        p.style.top = y + 'px';
+        if (gold) p.style.background = '#ffd968';
+        document.body.appendChild(p);
+        var ang = (Math.PI * 2 / 6) * i + Math.random() * 0.5;
+        var dist = gold ? 46 : 34;
+        requestAnimationFrame(function (pp, a, d) {
+          return function () {
+            pp.style.transform = 'translate(' + (Math.cos(a) * d) + 'px,' + (Math.sin(a) * d) + 'px)';
+            pp.style.opacity = '0';
+          };
+        }(p, ang, dist));
+        setTimeout(function (pp) { pp.remove(); }, 600, p);
+      }
     }
     function makeTapStar() {
       var s = document.createElement('span');
@@ -202,14 +237,15 @@
       var size = gold ? 9 : (Math.random() * 4 + 5);
       s.style.width = size + 'px';
       s.style.height = size + 'px';
-      s.style.left = (Math.random() * 96 + 2) + '%';
-      s.style.top = (Math.random() * 92 + 2) + '%';
+      var tpos = pickPos();
+      s.style.left = Math.min(98, Math.max(2, tpos[0])) + '%';
+      s.style.top = Math.min(96, Math.max(2, tpos[1])) + '%';
       s.style.animationDuration = (Math.random() * 2 + 1.5).toFixed(2) + 's, ' + (Math.random() * 6 + 5).toFixed(2) + 's';
       s.style.zIndex = 1;
       s.addEventListener('pointerdown', function (ev) {
         ev.preventDefault();
         var r = s.getBoundingClientRect();
-        burst(r.left + r.width / 2 - 5, r.top + r.height / 2 - 5, gold);
+        burst(r.left + r.width / 2, r.top + r.height / 2, gold);
         count += gold ? 5 : 1;
         countEl.textContent = count;
         if (gold) msgEl.textContent = '金の星！5こ分ゲット';
