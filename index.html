@@ -156,6 +156,23 @@
     .info { font-size: 12px; line-height: 1.85; }
   }
   .info .label { color: #C9A86A; font-weight: bold; }
+  .status {
+    display: inline-block;
+    margin: 2px 0 12px;
+    padding: 7px 16px;
+    border: 1px solid #C9A86A;
+    border-radius: 999px;
+    background: rgba(201, 168, 106, 0.14);
+    color: #ffd968;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+  }
+  .next {
+    font-size: 13px;
+    color: #C9A86A;
+    margin: -6px 0 10px;
+    min-height: 1em;
+  }
   @media (prefers-reduced-motion: reduce) {
     .star, .shooting { animation: none; opacity: 0.7; }
     .shooting { display: none; }
@@ -167,8 +184,10 @@
     <div class="shop-name">むらさき園</div>
     <div class="shop-sub">原種と交配の、多肉植物専門店</div>
     <h1>ただいまメンテナンス中です</h1>
+    <div class="status" id="shopStatus"></div>
+    <div class="next" id="shopNext"></div>
     <p>サーバーのメンテナンスのため、ホームページを一時的にご覧いただけなくなっています。</p>
-    <p>お店は通常通り営業しています。<br>ご不便をおかけして申し訳ありません。復旧までしばらくお待ちください。</p>
+    <p>ご不便をおかけして申し訳ありません。復旧までしばらくお待ちください。</p>
     <div class="info">
       <div><span class="label">営業時間</span>　9:30〜16:00</div>
       <div><span class="label">定休日</span>　火曜・木曜・金曜（祝日は営業）</div>
@@ -286,6 +305,64 @@
       sh.style.animationDelay = (Math.random() * 6).toFixed(2) + 's';
       document.body.appendChild(sh);
     }
+  })();
+</script>
+<script>
+  (function () {
+    var el = document.getElementById('shopStatus');
+    var nextEl = document.getElementById('shopNext');
+    if (!el) return;
+    var specialOpen = { 20261215: true };
+    function keyOf(d) {
+      return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    }
+    function inClosure(key) {
+      return key >= 20261229 && key <= 20270102;
+    }
+    function isBusiness(d) {
+      var key = keyOf(d);
+      if (inClosure(key)) return false;
+      if (specialOpen[key]) return true;
+      var dow = d.getDay();
+      return !(dow === 2 || dow === 4 || dow === 5);
+    }
+    function jstNow() {
+      var now = new Date();
+      return new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+    }
+    function update() {
+      var d = jstNow();
+      var key = keyOf(d);
+      var mins = d.getHours() * 60 + d.getMinutes();
+      var text;
+      var dayOver = false;
+      if (inClosure(key)) {
+        text = '年末年始のため休業中です（1月3日から営業します）';
+      } else if (!isBusiness(d)) {
+        text = '本日は定休日です';
+        dayOver = true;
+      } else if (mins < 570) {
+        text = '本日は営業日です（9:30〜16:00）';
+      } else if (mins < 960) {
+        text = 'ただいま営業中です（16:00まで）';
+      } else {
+        text = '本日の営業は終了しました';
+        dayOver = true;
+      }
+      el.textContent = text;
+      if (nextEl) {
+        var t = '';
+        if (dayOver && !inClosure(key)) {
+          var tomorrow = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+          if (inClosure(keyOf(tomorrow))) t = '明日から年末年始の休業に入ります';
+          else if (isBusiness(tomorrow)) t = '明日は営業日です（9:30〜16:00）';
+          else t = '明日は定休日です';
+        }
+        nextEl.textContent = t;
+      }
+    }
+    update();
+    setInterval(update, 60000);
   })();
 </script>
 </body>
