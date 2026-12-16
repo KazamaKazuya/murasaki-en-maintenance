@@ -116,7 +116,26 @@
     8% { opacity: 1; }
     100% { opacity: 0; transform: rotate(-32deg) translateX(-58vw); }
   }
-  .card {
+  .petal {
+  position: absolute;
+  top: -4vh;
+  background: linear-gradient(135deg, #ffd7e6 0%, #ffb7cd 55%, #ff9ebb 100%);
+  border-radius: 80% 0 80% 0;
+  opacity: 0;
+  pointer-events: none;
+  animation: petalfall linear forwards;
+  z-index: 1;
+}
+@keyframes petalfall {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+  6% { opacity: 0.95; }
+  25% { transform: translate3d(4.5vw, 26vh, 0) rotate(140deg); }
+  50% { transform: translate3d(-3.5vw, 52vh, 0) rotate(290deg); }
+  75% { transform: translate3d(4vw, 78vh, 0) rotate(430deg); }
+  94% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate3d(-2vw, 106vh, 0) rotate(560deg); }
+}
+.card {
     position: relative;
     z-index: 2;
     max-width: 480px;
@@ -326,7 +345,7 @@
       var now = new Date();
       var jst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
       var key = jst.getFullYear() * 10000 + (jst.getMonth() + 1) * 100 + jst.getDate();
-      if (key !== 20261216) return;
+      if (key !== 20261215) return;
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       function spawnMeteor() {
         var m = document.createElement('span');
@@ -350,7 +369,35 @@
         setTimeout(shower, 350 + Math.random() * 800);
       }
       shower();
-    })();
+  })();
+  // 夜桜モード: 2026-12-16夜〜12-17（日本時間）、桜の花びらがたくさん舞う
+  (function () {
+    var now = new Date();
+    var jst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+    var key = jst.getFullYear() * 10000 + (jst.getMonth() + 1) * 100 + jst.getDate();
+    if (key !== 20261216 && key !== 20261217) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    function spawnPetal() {
+      var p = document.createElement('span');
+      p.className = 'petal';
+      var size = (8 + Math.random() * 9).toFixed(1);
+      p.style.width = size + 'px';
+      p.style.height = size + 'px';
+      p.style.left = (Math.random() * 100) + '%';
+      var dur = (5.5 + Math.random() * 4).toFixed(2);
+      p.style.animationDuration = dur + 's';
+      if (Math.random() < 0.3) p.style.filter = 'brightness(1.12)';
+      document.body.appendChild(p);
+      setTimeout(function () { p.remove(); }, dur * 1000 + 200);
+    }
+    function petals() {
+      spawnPetal();
+      spawnPetal();
+      if (Math.random() < 0.6) spawnPetal();
+      setTimeout(petals, 260 + Math.random() * 420);
+    }
+    petals();
+  })();
 })();
 </script>
 <script>
