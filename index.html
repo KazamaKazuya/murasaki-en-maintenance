@@ -100,6 +100,22 @@
     12% { opacity: 0; transform: rotate(-32deg) translateX(-46vw); }
     100% { opacity: 0; transform: rotate(-32deg) translateX(-46vw); }
   }
+    .meteor {
+    position: absolute;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(255,255,255,0), #fff, rgba(255,244,200,0.95));
+    border-radius: 2px;
+    transform: rotate(-32deg);
+    opacity: 0;
+    pointer-events: none;
+    animation: meteorfall ease-in forwards;
+    z-index: 1;
+  }
+  @keyframes meteorfall {
+    0% { opacity: 0; transform: rotate(-32deg) translateX(0); }
+    8% { opacity: 1; }
+    100% { opacity: 0; transform: rotate(-32deg) translateX(-58vw); }
+  }
   .card {
     position: relative;
     z-index: 2;
@@ -305,7 +321,37 @@
       sh.style.animationDelay = (Math.random() * 6).toFixed(2) + 's';
       document.body.appendChild(sh);
     }
-  })();
+      // 流星群モード: 2026-12-16（日本時間）だけ、流れ星を頻繁に降らせる
+    (function () {
+      var now = new Date();
+      var jst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+      var key = jst.getFullYear() * 10000 + (jst.getMonth() + 1) * 100 + jst.getDate();
+      if (key !== 20261216) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      function spawnMeteor() {
+        var m = document.createElement('span');
+        m.className = 'meteor';
+        m.style.width = (90 + Math.random() * 110) + 'px';
+        m.style.left = (45 + Math.random() * 55) + '%';
+        m.style.top = (Math.random() * 45) + '%';
+        var dur = (0.8 + Math.random() * 0.7).toFixed(2);
+        m.style.animationDuration = dur + 's';
+        document.body.appendChild(m);
+        setTimeout(function () { m.remove(); }, dur * 1000 + 150);
+      }
+      function shower() {
+        spawnMeteor();
+        if (Math.random() < 0.45) {
+          var extra = 2 + Math.floor(Math.random() * 4);
+          for (var i = 0; i < extra; i++) {
+            setTimeout(spawnMeteor, 120 * (i + 1) + Math.random() * 160);
+          }
+        }
+        setTimeout(shower, 350 + Math.random() * 800);
+      }
+      shower();
+    })();
+})();
 </script>
 <script>
   (function () {
